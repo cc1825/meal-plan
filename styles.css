@@ -1013,6 +1013,87 @@ select.input { padding-right: 4px; }
 }
 @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
+/* ══════════════════════════════════════════════════════
+   v2 — 요리·재료·조리 단계 사진
+   ══════════════════════════════════════════════════════ */
+.ph {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(135deg, #EEF4ED 0%, #DCE9DE 100%);
+  flex: none;
+}
+.ph-img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.15s ease; }
+.ph-img.img-missing { opacity: 0; }
+
+/* 식단 카드 */
+.meal-photo { width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; margin: 10px 0 12px; }
+.meal-card.solo .meal-photo { aspect-ratio: 4 / 3; border-radius: 16px; margin: 12px 0 14px; }
+
+/* 레시피 카드 */
+.recipe-card-row { display: flex; align-items: flex-start; gap: 12px; }
+.recipe-card-body { flex: 1; min-width: 0; }
+.recipe-thumb { width: 88px; height: 88px; border-radius: 14px; }
+
+/* 메뉴 바꾸기 후보 카드 */
+.swap-card { display: flex; align-items: flex-start; gap: 11px; }
+.swap-body { flex: 1; min-width: 0; }
+.swap-thumb { width: 82px; height: 82px; border-radius: 12px; }
+
+/* 레시피 시트 히어로 */
+.sheet-hero { width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; margin: 2px 0 12px; cursor: zoom-in; }
+
+/* 레시피 시트 재료 행 */
+.ing-row { display: flex; align-items: center; gap: 10px; }
+.ing-row.pantry { justify-content: flex-start; }
+.ing-main { flex: 1; min-width: 0; }
+.ing-thumb { width: 42px; height: 42px; border-radius: 11px; }
+
+/* 장보기 · 냉장고 행 */
+.grocery-thumb, .fridge-thumb { width: 44px; height: 44px; border-radius: 12px; }
+.grocery-row.checked .grocery-thumb { opacity: 0.55; filter: saturate(0.7); }
+
+/* 조리 순서 단계 카드 */
+.step-list li.step-card { padding: 0; }
+.step-list li.step-card::before {
+  left: 10px;
+  top: 10px;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 5px rgba(20, 40, 28, 0.18);
+}
+.step-photo { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; margin-bottom: 9px; cursor: zoom-in; }
+.step-text { display: block; padding: 0 4px; font-size: 13.5px; line-height: 1.58; color: #34443B; }
+
+/* 사진 크게 보기 라이트박스 */
+body.lightbox-open { overflow: hidden; }
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(14, 22, 17, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  animation: fadeIn 0.16s ease-out;
+}
+.lightbox-img { max-width: 100%; max-height: 86vh; border-radius: 14px; box-shadow: 0 14px 44px rgba(0, 0, 0, 0.45); display: block; }
+.lightbox-x {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  color: #33493C;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
 @media (min-width: 520px) {
   .app { box-shadow: 0 0 60px rgba(31, 54, 40, 0.10); }
 }

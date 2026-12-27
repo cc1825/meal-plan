@@ -43,7 +43,8 @@
     search: '',
     grocerySegment: 'grocery',
     editingQtyKey: null,
-    sheets: []
+    sheets: [],
+    lightbox: null
   };
 
   /* ── 레시피 숏헬퍼 ─────────────────────────────────── */
@@ -55,6 +56,16 @@
   }
   function isCucumber(r) { return hasIngredient(r, ['cucumber']); }
   function isBeef(r) { return hasIngredient(r, ['beef_shank', 'beef_tender']); }
+
+  /* ── 사진 헬퍼: 규칙 기반 경로 + 연한 세이지 플레이스홀더 폴백 ── */
+  function phWrap(src, cls, alt) {
+    if (!src) return '<span class="ph ' + cls + ' ph-empty" aria-hidden="true"></span>';
+    return '<span class="ph ' + cls + '"><img class="ph-img" src="' + esc(src) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async"></span>';
+  }
+  function recipePhoto(r) { return r && !r.custom ? 'assets/recipes/' + r.id + '.webp' : ''; }
+  function ingPhoto(id) { return (id && D.INGREDIENTS[id]) ? 'assets/ingredients/' + id + '.webp' : ''; }
+  function stepPhoto(id, idx) { return 'assets/steps/' + id + '-' + idx + '.webp'; }
+  function stepCountWithPhoto(r) { return r && !r.custom ? Math.min(r.steps ? r.steps.length : 0, 4) : 0; }
 
   function mealTypesLabel(r) {
     var arr = [];
@@ -142,6 +153,7 @@
           '<span class="meal-meta">⏱ ' + recipe.timeMin + '분 · ' + st.servings + '인분</span>' +
           (meal.done ? '<span class="badge-done">✓ 완료</span>' : '') +
         '</div>' +
+        phWrap(recipePhoto(recipe), 'meal-photo', '') +
         '<h3 class="meal-title">' + esc(recipe.title) + '</h3>' +
         '<div class="tag-row">' + cardTags(recipe) + '</div>' +
         '<div class="meal-card-bottom">' + pill + '<span class="meal-arrow">›</span></div>' +
@@ -201,13 +213,18 @@
       var ms = matchedSummary(m);
       return '<article class="recipe-card' + (r.special ? ' special' : '') + '" role="button" tabindex="0" data-action="open-recipe" data-recipe-id="' + esc(r.id) + '" ' +
         'data-match-status="' + m.status + '" data-missing="' + m.missing.length + '" data-special="' + (r.special ? '1' : '0') + '" data-meal-types="' + r.mealTypes.join(',') + '">' +
-        '<div class="recipe-card-head">' +
-          '<div class="recipe-card-title-wrap"><h3>' + esc(r.title) + '</h3>' +
-          '<div class="recipe-meta">' + mealTypesLabel(r) + ' · ⏱ ' + r.timeMin + '분' + (r.custom ? ' · 직접 추가' : '') + '</div></div>' +
-          '<button type="button" class="heart-btn' + (favOn ? ' on' : '') + '" data-action="toggle-fav" data-recipe-id="' + esc(r.id) + '" aria-label="즐겨찾기" aria-pressed="' + favOn + '">' + (favOn ? '♥' : '♡') + '</button>' +
+        '<div class="recipe-card-row">' +
+          phWrap(recipePhoto(r), 'recipe-thumb', '') +
+          '<div class="recipe-card-body">' +
+            '<div class="recipe-card-head">' +
+              '<div class="recipe-card-title-wrap"><h3>' + esc(r.title) + '</h3>' +
+              '<div class="recipe-meta">' + mealTypesLabel(r) + ' · ⏱ ' + r.timeMin + '분' + (r.custom ? ' · 직접 추가' : '') + '</div></div>' +
+              '<button type="button" class="heart-btn' + (favOn ? ' on' : '') + '" data-action="toggle-fav" data-recipe-id="' + esc(r.id) + '" aria-label="즐겨찾기" aria-pressed="' + favOn + '">' + (favOn ? '♥' : '♡') + '</button>' +
+            '</div>' +
+            '<div class="tag-row">' + cardTags(r) + '</div>' +
+            '<div class="recipe-card-foot">' + statusBadge(m) + (ms ? '<span class="match-line">' + esc(ms) + '</span>' : '') + '</div>' +
+          '</div>' +
         '</div>' +
-        '<div class="tag-row">' + cardTags(r) + '</div>' +
-        '<div class="recipe-card-foot">' + statusBadge(m) + (ms ? '<span class="match-line">' + esc(ms) + '</span>' : '') + '</div>' +
       '</article>';
     }).join('') : '<div class="empty-state"><div class="empty-emoji">🥒</div><p>조건에 맞는 레시피가 없어요</p><p class="sub">검색어나 필터를 바꿔 보세요.</p></div>';
 
@@ -241,6 +258,7 @@
       '<button type="button" class="check' + (it.checked ? ' on' : '') + '" data-action="toggle-item" data-key="' + key + '" data-kind="' + it.kind + '" aria-label="' + esc(it.name) + ' 구매 체크" aria-pressed="' + (!!it.checked) + '">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' +
       '</button>' +
+      phWrap(ingPhoto(it.id), 'grocery-thumb', '') +
       '<div class="grocery-main">' +
         '<div class="grocery-name-line"><span class="item-name">' + esc(it.name) + '</span>' + (it.zh ? '<span class="item-zh">' + esc(it.zh) + '</span>' : '') + extraMark + '</div>' +
         more +
@@ -251,6 +269,7 @@
 
   function fridgeRowHtml(it) {
     return '<div class="fridge-row' + (it.fresh ? '' : ' urgent') + '" data-id="' + esc(it.id) + '" data-qty="' + it.qty + '" data-unit="' + esc(it.unit) + '" data-fresh="' + (it.fresh ? '1' : '0') + '">' +
+      phWrap(ingPhoto(it.id), 'fridge-thumb', '') +
       '<div class="fridge-main">' +
         '<div class="grocery-name-line"><span class="item-name">' + esc(it.name) + '</span><span class="item-zh">' + esc(it.zh) + '</span></div>' +
         '<span class="fresh-badge ' + (it.fresh ? 'fresh' : 'use-soon') + '">' + esc(it.statusText) + '</span>' +
@@ -317,6 +336,22 @@
     $$('.view').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== ui.tab; });
   }
 
+  /* ── 사진 크게 보기 라이트박스 ──────────────────────── */
+  function renderLightbox() {
+    var root = $('#lightboxRoot');
+    if (!root) return;
+    if (!ui.lightbox) {
+      root.innerHTML = '';
+      document.body.classList.remove('lightbox-open');
+      return;
+    }
+    root.innerHTML = '<div class="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기" data-action="close-lightbox">' +
+      '<img class="lightbox-img" src="' + esc(ui.lightbox.src) + '" alt="' + esc(ui.lightbox.alt || '') + '">' +
+      '<button type="button" class="lightbox-x" data-action="close-lightbox" aria-label="닫기">×</button>' +
+    '</div>';
+    document.body.classList.add('lightbox-open');
+  }
+
   /* ── 시트 ──────────────────────────────────────────── */
   function topSheet() { return ui.sheets.length ? ui.sheets[ui.sheets.length - 1] : null; }
   function pushSheet(sh) { ui.sheets.push(sh); renderSheet(); }
@@ -343,23 +378,37 @@
     var ingHtml = (r.ingredients || []).map(function (ri) {
       var meta = S.getIngredient(ri.id);
       if (!meta) return '';
+      var thumb = phWrap(ingPhoto(ri.id), 'ing-thumb', '');
       if (!S.isStocked(meta)) {
-        return '<li class="ing-row pantry" data-ing="' + esc(ri.id) + '"><span class="ing-name">' + esc(meta.name) + ' <small>' + esc(meta.zh || '') + '</small></span>' +
-          '<span class="ing-need" style="font-weight:600;color:#7C8C81;font-size:12.5px">기본 양념 · ' + esc(ri.note || '적당량') + '</span></li>';
+        return '<li class="ing-row pantry" data-ing="' + esc(ri.id) + '">' + thumb +
+          '<div class="ing-main"><div class="ing-top"><span class="ing-name">' + esc(meta.name) + ' <small>' + esc(meta.zh || '') + '</small></span>' +
+          '<span class="ing-need" style="font-weight:600;color:#7C8C81;font-size:12.5px">기본 양념 · ' + esc(ri.note || '적당량') + '</span></div></div></li>';
       }
       var need = r3(ri.qtyPerPerson * servings);
       var entry = st.fridge[ri.id];
       var have = entry ? r3(entry.qty) : 0;
       var ok = have >= need - 0.0001;
       var shortQty = Math.max(0, r3(need - have));
-      return '<li class="ing-row ' + (ok ? 'ok' : 'short') + '" data-ing="' + esc(ri.id) + '" data-need="' + need + '" data-have="' + have + '">' +
-        '<div class="ing-top"><span class="ing-name">' + esc(meta.name) + ' <small>' + esc(meta.zh || '') + '</small></span><span class="ing-need">필요 ' + esc(fmtQty(need, meta.unit)) + '</span></div>' +
-        '<div class="ing-bottom"><span class="ing-have">보유 ' + esc(fmtQty(have, meta.unit)) + ' / 필요 ' + esc(fmtQty(need, meta.unit)) + '</span>' +
-        '<span class="ing-badge">' + (ok ? '✓ 충분' : esc(fmtQty(shortQty, meta.unit)) + ' 부족') + '</span></div>' +
+      return '<li class="ing-row ' + (ok ? 'ok' : 'short') + '" data-ing="' + esc(ri.id) + '" data-need="' + need + '" data-have="' + have + '">' + thumb +
+        '<div class="ing-main">' +
+          '<div class="ing-top"><span class="ing-name">' + esc(meta.name) + ' <small>' + esc(meta.zh || '') + '</small></span><span class="ing-need">필요 ' + esc(fmtQty(need, meta.unit)) + '</span></div>' +
+          '<div class="ing-bottom"><span class="ing-have">보유 ' + esc(fmtQty(have, meta.unit)) + ' / 필요 ' + esc(fmtQty(need, meta.unit)) + '</span>' +
+          '<span class="ing-badge">' + (ok ? '✓ 충분' : esc(fmtQty(shortQty, meta.unit)) + ' 부족') + '</span></div>' +
+        '</div>' +
       '</li>';
     }).join('');
 
-    var stepsHtml = (r.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    var stepsHtml = (r.steps || []).map(function (s, idx) {
+      if (idx < stepCountWithPhoto(r)) {
+        var sp = stepPhoto(r.id, idx);
+        var libAlt = r.title + ' 조리 ' + (idx + 1) + '단계';
+        return '<li class="step-card">' +
+          '<span class="ph step-photo" role="button" tabindex="0" data-action="open-lightbox" data-src="' + esc(sp) + '" data-alt="' + esc(libAlt) + '" aria-label="' + esc(libAlt + ' 사진 크게 보기') + '">' +
+            '<img class="ph-img" src="' + esc(sp) + '" alt="" loading="lazy" decoding="async"></span>' +
+          '<span class="step-text">' + esc(s) + '</span></li>';
+      }
+      return '<li>' + esc(s) + '</li>';
+    }).join('');
 
     var contextNote = ctx
       ? '<p class="sheet-sub">' + dm.full + ' ' + sm.label + ' · ' + servings + '인분 기준</p>'
@@ -391,7 +440,14 @@
 
     var delHtml = r.custom ? '<div style="text-align:right"><button type="button" class="link-btn" data-action="ask-delete-recipe" data-recipe-id="' + esc(r.id) + '">이 레시피 삭제</button></div>' : '';
 
-    var body = contextNote +
+    var heroHtml = '';
+    if (!r.custom) {
+      var heroSrc = recipePhoto(r);
+      heroHtml = '<span class="ph sheet-hero" role="button" tabindex="0" data-action="open-lightbox" data-src="' + esc(heroSrc) + '" data-alt="' + esc(r.title) + '" aria-label="' + esc(r.title + ' 사진 크게 보기') + '">' +
+        '<img class="ph-img" src="' + esc(heroSrc) + '" alt="' + esc(r.title) + '" loading="lazy" decoding="async"></span>';
+    }
+
+    var body = heroHtml + contextNote +
       '<div class="tag-row">' + cardTags(r) + '</div>' +
       (r.special ? '<div class="special-banner">별식 · 뜨거운 성질 — 양고기·맵고 기름진 메뉴예요. 평소 식단에서는 빼 두고 원할 때만 골라요.</div>' : '') +
       doneHtml + delHtml +
@@ -436,10 +492,13 @@
           (m.matched.length ? ' · 활용: ' + m.matched.slice(0, 2).map(function (x) { return x.name + ' ' + fmtQty(x.have, x.unit); }).join(' · ') : '');
       }
       return '<button type="button" class="swap-card' + (m.status === 'ready' ? ' ready' : '') + '" data-action="swap-pick" data-recipe-id="' + esc(r.id) + '" data-status="' + m.status + '" data-meal-types="' + r.mealTypes.join(',') + '" data-special="' + (r.special ? '1' : '0') + '">' +
-        '<div class="swap-title-row"><h3>' + esc(r.title) + '</h3>' + statusBadge(m) + '</div>' +
-        '<div class="swap-meta">' + mealTypesLabel(r) + ' · ⏱ ' + r.timeMin + '분' + (it.usedSameSlot ? ' <span class="used-chip">이번 주 같은 끼니에 있는 메뉴</span>' : '') + '</div>' +
-        '<div class="tag-row">' + cardTags(r) + '</div>' +
-        '<div class="swap-detail">' + esc(detail) + '</div>' +
+        phWrap(recipePhoto(r), 'swap-thumb', '') +
+        '<div class="swap-body">' +
+          '<div class="swap-title-row"><h3>' + esc(r.title) + '</h3>' + statusBadge(m) + '</div>' +
+          '<div class="swap-meta">' + mealTypesLabel(r) + ' · ⏱ ' + r.timeMin + '분' + (it.usedSameSlot ? ' <span class="used-chip">이번 주 같은 끼니에 있는 메뉴</span>' : '') + '</div>' +
+          '<div class="tag-row">' + cardTags(r) + '</div>' +
+          '<div class="swap-detail">' + esc(detail) + '</div>' +
+        '</div>' +
       '</button>';
     }).join('') : '<div class="empty-state"><div class="empty-emoji">🥒</div><p>바꿀 수 있는 후보가 없어요</p></div>';
 
@@ -797,6 +856,8 @@
 
     switch (action) {
       case 'tab': setTab(el.dataset.tab); break;
+      case 'open-lightbox': ui.lightbox = { src: el.dataset.src, alt: el.dataset.alt || '' }; renderLightbox(); break;
+      case 'close-lightbox': ui.lightbox = null; renderLightbox(); break;
       case 'segment': ui.grocerySegment = el.dataset.segment; ui.editingQtyKey = null; renderGrocery(); break;
       case 'day-chip': ui.day = el.dataset.day; ui.editingQtyKey = null; renderPlan(); break;
 
@@ -1035,6 +1096,7 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
+      if (ui.lightbox) { e.preventDefault(); ui.lightbox = null; renderLightbox(); return; }
       if (ui.sheets.length) { e.preventDefault(); popSheet(); }
       return;
     }
@@ -1050,6 +1112,14 @@
       t.click();
     }
   });
+
+  /* 사진 로드 실패 시 깨진 아이콘 대신 연한 세이지 플레이스홀더 (캡처 단계) */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.classList && t.classList.contains('ph-img')) {
+      t.classList.add('img-missing');
+    }
+  }, true);
 
   /* ── 시작 ──────────────────────────────────────────── */
   function init() {

@@ -1,5 +1,6 @@
-/* 오늘의 식탁 — Service Worker (오프라인 앱 셸) */
-const CACHE = 'meal-plan-v1.0.0';
+/* 오늘의 식탁 — Service Worker v2 (앱 셸은 precache, 사진 200여 장은 런타임 캐시) */
+const CACHE = 'meal-plan-v2';
+const IMG_CACHE = 'meal-plan-v2-images';
 const SHELL = [
   './',
   './index.html',
@@ -15,6 +16,11 @@ const SHELL = [
   './assets/icon-512.png'
 ];
 
+/* 사진(요리·재료·조리 단계)은 첫 설치에 넣지 않고 볼 때마다 런타임 캐시에 담는다 */
+function isPhoto(url) {
+  return /\/assets\/(recipes|ingredients|steps)\/[^/]+\.webp$/.test(url.pathname);
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
@@ -24,7 +30,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== IMG_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -49,7 +55,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* 정적 자산은 캐시 우선 + 뒤에서 갱신 */
+  /* 사진은 cache-first (한 번 받으면 그대로 재사용, 오프라인에서도 보임) */
+  if (isPhoto(url)) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(IMG_CACHE).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
+  /* 앱 셸 정적 자산은 캐시 우선 + 뒤에서 갱신 */
   event.respondWith(
     caches.match(req).then((cached) => {
       const network = fetch(req)
