@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3E6B4C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="오늘의 식탁">
+  <meta name="description" content="열기·습기를 빼는 우리 집 맞춤 주간 식단, 장보기, 냉장고 관리">
+  <title>오늘의 식탁</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="23" cy="18" r="9"/>
+            <circle cx="23" cy="18" r="3"/>
+            <path d="M7.5 28h31c0 7-5.6 11.6-12.4 12h-6.2C13.1 39.6 7.5 35 7.5 28Z"/>
+            <path d="M30 10c2.2-3 6.2-3.6 8.8-2.3-.9 3.3-4.3 5.5-7.7 4.8"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>오늘의 식탁</h1>
+          <p>열기·습기 빼는 우리 집 건강 식단</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="servings-badge" id="servingsBadge" data-action="open-settings" aria-label="인원수 변경">3인</button>
+        <button type="button" class="icon-btn" id="openSettings" data-action="open-settings" aria-label="설정">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ── 식단 탭 ─────────────────────────────────── -->
+      <section class="view" id="view-plan" data-view="plan">
+        <div class="day-chips" id="dayChips" role="tablist" aria-label="요일 선택"></div>
+        <div class="plan-toolbar">
+          <div class="progress-text" id="weekProgress"></div>
+          <button type="button" class="btn btn-soft btn-sm" id="btnRegenerate" data-action="ask-regenerate">🔀 이번 주 새로 짜기</button>
+        </div>
+        <div class="meal-list" id="mealList"></div>
+        <p class="foot-note">평일은 저녁 한 끼, 주말은 세 끼 · 별식은 원할 때만 골라요</p>
+      </section>
+
+      <!-- ── 레시피 탭 ───────────────────────────────── -->
+      <section class="view" id="view-recipes" data-view="recipes" hidden>
+        <div class="search-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>
+            <input type="search" id="recipeSearch" placeholder="레시피·재료 검색" autocomplete="off" aria-label="레시피 검색">
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddRecipe" data-action="add-recipe">+ 직접 추가</button>
+        </div>
+        <div class="chip-row" id="recipeFilters" role="tablist" aria-label="레시피 필터"></div>
+        <div class="recipe-list" id="recipeList"></div>
+        <p class="foot-note" id="recipeCountNote"></p>
+      </section>
+
+      <!-- ── 장보기 탭 ───────────────────────────────── -->
+      <section class="view" id="view-grocery" data-view="grocery" hidden>
+        <div class="segmented" role="tablist" aria-label="장보기와 냉장고">
+          <button type="button" class="seg-btn active" id="segGrocery" data-action="segment" data-segment="grocery">장보기</button>
+          <button type="button" class="seg-btn" id="segFridge" data-action="segment" data-segment="fridge">냉장고 <span id="fridgeCount">(0)</span></button>
+        </div>
+
+        <div class="pane" id="paneGrocery">
+          <div class="grocery-head">
+            <div class="grocery-summary" id="grocerySummary"></div>
+            <label class="switch-label">
+              <input type="checkbox" id="toggleHidePantry" checked>
+              <span class="switch"></span>
+              <span>기본 양념 숨기기</span>
+            </label>
+          </div>
+          <div class="grocery-actions">
+            <button type="button" class="btn btn-soft btn-sm" id="btnAddGrocery" data-action="add-grocery">+ 직접 추가</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCopyGrocery" data-action="copy-grocery">📋 텍스트 복사</button>
+          </div>
+          <div id="groceryGroups"></div>
+          <p class="foot-note">체크하면 산 수량 그대로 냉장고에 입고돼요. 수량을 탭하면 실제 산 양으로 고칠 수 있어요.</p>
+        </div>
+
+        <div class="pane" id="paneFridge" hidden>
+          <div class="fridge-head">
+            <div class="fridge-summary" id="fridgeSummary"></div>
+            <button type="button" class="btn btn-soft btn-sm" id="btnAddFridge" data-action="add-fridge">+ 직접 입고</button>
+          </div>
+          <div id="fridgeList"></div>
+          <p class="foot-note">+ / − 로 분량을 조절하고, 요리 완료를 누르면 쓴 만큼 자동으로 빠져요.</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="주요 메뉴">
+      <button type="button" class="tab-btn active" data-tab="plan" data-action="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/></svg>
+        <span>식단</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="recipes" data-action="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h12v16.5H7a2.5 2.5 0 0 0-2.5 2.5v-16.5Z"/><path d="M4.5 19.5A2.5 2.5 0 0 1 7 17h12M8.5 7.5h6M8.5 11h4.5"/></svg>
+        <span>레시피</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="grocery" data-action="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h16l-1.4 9.2a2.5 2.5 0 0 1-2.5 2.1H7.9a2.5 2.5 0 0 1-2.5-2.1L4 9.5Z"/><path d="M8.5 9.5 11 4.2M15.5 9.5 13 4.2M9.5 13.2v4M14.5 13.2v4"/></svg>
+        <span>장보기</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="sheetRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
