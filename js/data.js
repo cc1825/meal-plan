@@ -2,7 +2,7 @@
  * 오늘의 식탁 — Single Source of Truth (SSOT)
  * ---------------------------------------------------------------------------
  * 1) INGREDIENTS : 모든 재료의 마스터 사전 (고유 id · 한국어명 · 중문 검색어 · 고정 단위 · 코너 · pantry · freshDays)
- * 2) RECIPES     : 1인분 기준 레시피 30개 (평소 26 + 별식 4)
+ * 2) RECIPES     : 1인분 기준 레시피 31개 (평소 27 + 별식 4)
  * 3) DEFAULT_WEEK: 기본 주간 식단 11끼 (평일 저녁 1끼 × 5일 + 주말 아침·점심·저녁 3끼 × 2일)
  * 4) DAY / SLOT  : 요일·끼니 메타 (평일 = 저녁만, 주말 = 세 끼)
  *
@@ -51,6 +51,7 @@
     cod:            { name: '대구살',     zh: '鳕鱼',     unit: 'g',  cat: '정육/해산물', pantry: false, freshDays: 2 },
     shrimp:         { name: '새우',       zh: '鲜虾',     unit: 'g',  cat: '정육/해산물', pantry: false, freshDays: 2 },
     chicken_breast: { name: '닭안심',     zh: '鸡小胸',   unit: 'g',  cat: '정육/해산물', pantry: false, freshDays: 2 },
+    pork_mince:     { name: '돼지고기 다진 것', zh: '猪肉末', unit: 'g',  cat: '정육/해산물', pantry: false, freshDays: 2 },
     beef_shank:     { name: '소고기 사태', zh: '牛腱子',   unit: 'g',  cat: '정육/해산물', pantry: false, freshDays: 2 },
     beef_tender:    { name: '소고기 안심', zh: '牛里脊',   unit: 'g',  cat: '정육/해산물', pantry: false, freshDays: 2 },
     lamb:           { name: '양고기',     zh: '羊肉',     unit: 'g',  cat: '정육/해산물', pantry: false, freshDays: 2 },
@@ -238,7 +239,7 @@
       tip: '오이의 아삭함을 살리려고 오래 볶지 않아요.'
     },
 
-    /* ══════════════ 점심 · 저녁 겸용 (9) ══════════════ */
+    /* ══════════════ 점심 · 저녁 겸용 (10) ══════════════ */
     {
       id: 'cucumber_shrimp_noodles',
       title: '오이·새우 비빔국수',
@@ -391,6 +392,23 @@
         '간장·후추로 간하고 잡곡밥 위에 올려 참깨를 뿌려요.'
       ],
       tip: '새우는 핏물을 키친타월로 닦으면 비린내가 줄어요.'
+    },
+    {
+      id: 'pork_tteokgalbi',
+      title: '돼지고기 떡갈비',
+      mealTypes: ['lunch', 'dinner'],
+      tags: ['소화 편함', '돼지고기', '저녁'],
+      timeMin: 20,
+      special: false,
+      benefits: ['소화 편함'],
+      ingredients: [Q('pork_mince', 80), Q('tofu_firm', 0.25), Q('onion', 0.25), Q('shiitake', 20), Q('green_onion', 0.25), Q('rice', 50), Q('mixedgrain', 20), P('soy_sauce'), P('garlic'), P('sesame_oil'), P('frying_oil'), P('pepper'), P('sesame')],
+      steps: [
+        '두부는 키친타월로 물기를 꼭 짜 으깨고, 양파·표고버섯·대파는 곱게 다져요.',
+        '돼지고기 다진 것에 두부·채소·간장·다진 마늘·참기름·후추를 넣고 끈기가 생길 때까지 치대요.',
+        '한입보다 조금 크게 둥글납작하게 빚어, 기름을 살짝 두른 팬에 약불~중불로 앞뒤를 노릇하게 구워요.',
+        '간장·물을 조금 넣고 약불에서 1~2분 졸여 촉촉하게 마무리한 뒤 참깨를 뿌려요. 잡곡밥과 함께 내요.'
+      ],
+      tip: '두부 물기를 꼭 짜고 약불에서 천천히 구우면 기름지지 않고 부드러워요.'
     },
 
     /* ══════════════ 저녁 (9) ══════════════ */

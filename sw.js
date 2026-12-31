@@ -1,6 +1,6 @@
-/* 오늘의 식탁 — Service Worker v2 (앱 셸은 precache, 사진 200여 장은 런타임 캐시) */
-const CACHE = 'meal-plan-v2';
-const IMG_CACHE = 'meal-plan-v2-images';
+/* 오늘의 식탁 — Service Worker v3 (앱 셸은 precache, 사진 200여 장은 런타임 캐시) */
+const CACHE = 'meal-plan-v3';
+const IMG_CACHE = 'meal-plan-v3-images';
 const SHELL = [
   './',
   './index.html',
